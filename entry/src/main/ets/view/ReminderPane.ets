@@ -1,4 +1,5 @@
-import { AppModel, ReminderRow, getApp } from '../model/AppModel';
+import { clock, inboxSourceLabel } from '../common/Format';
+import { AppModel, InboxRow, getApp } from '../model/AppModel';
 import { controller } from '../service/Controller';
 
 @Component
@@ -13,9 +14,14 @@ export struct ReminderPane {
             .fontSize(28)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.ink'))
-          Text('待办和到期，每 30 秒更新')
+          Text('推送收件箱，下拉同步')
             .fontSize(13)
             .fontColor($r('app.color.muted'))
+          if (!this.app.preview && this.app.pushStatus.length > 0) {
+            Text(this.app.pushStatus)
+              .fontSize(12)
+              .fontColor(this.statusColor())
+          }
         }
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
@@ -29,19 +35,11 @@ export struct ReminderPane {
       .width('100%')
       .padding({ left: 16, right: 16, top: 16, bottom: 8 })
 
-      Row({ space: 8 }) {
-        this.filterChip('待办', 'pending')
-        this.filterChip('全部', 'all')
-        this.filterChip('已完成', 'done')
-      }
-      .width('100%')
-      .padding({ left: 16, right: 16, bottom: 8 })
-
-      Refresh({ refreshing: this.app.reminderLoading }) {
+      Refresh({ refreshing: this.app.inboxLoading }) {
         Scroll() {
           Column({ space: 12 }) {
             if (this.app.preview) {
-              Text('示例数据，不是真实账户。')
+              Text('示例数据，不是真实推送。')
                 .fontSize(13)
                 .fontColor($r('app.color.warning'))
                 .width('100%')
@@ -49,8 +47,8 @@ export struct ReminderPane {
                 .backgroundColor($r('app.color.gold_soft'))
                 .borderRadius(12)
             }
-            if (this.app.reminderError.length > 0) {
-              Text(this.app.reminderError)
+            if (this.app.inboxError.length > 0) {
+              Text(this.app.inboxError)
                 .fontSize(13)
                 .fontColor($r('app.color.negative'))
                 .width('100%')
@@ -58,14 +56,24 @@ export struct ReminderPane {
                 .backgroundColor('#F8E6E4')
                 .borderRadius(12)
             }
-            Row() {
-              this.countBox('待办', this.app.pendingCount)
-              this.countBox('今天', this.app.dueTodayCount)
-              this.countBox('逾期', this.app.overdueCount)
-            }
-            .width('100%')
-            if (this.app.remindersEmpty) {
-              Text('这个筛选下没有提醒。')
+            if (this.app.inboxError.length > 0 && this.app.inbox.length === 0) {
+              Text('没有拿到收件箱。上面的错误不是“没有消息”。')
+                .fontSize(14)
+                .fontColor($r('app.color.ink'))
+                .width('100%')
+                .padding(16)
+                .backgroundColor($r('app.color.card'))
+                .borderRadius(16)
+            } else if (this.app.inboxEmpty) {
+              Text('收件箱是空的。life 还没有发过通知。')
+                .fontSize(14)
+                .fontColor($r('app.color.ink'))
+                .width('100%')
+                .padding(16)
+                .backgroundColor($r('app.color.card'))
+                .borderRadius(16)
+            } else if (this.app.inbox.length === 0) {
+              Text(this.app.inboxLoading ? '正在同步收件箱…' : '还没有消息。下拉可以同步。')
                 .fontSize(14)
                 .fontColor($r('app.color.ink'))
                 .width('100%')
@@ -73,9 +81,9 @@ export struct ReminderPane {
                 .backgroundColor($r('app.color.card'))
                 .borderRadius(16)
             }
-            ForEach(this.app.reminders, (item: ReminderRow) => {
-              this.reminderCard(item)
-            }, (item: ReminderRow) => `${item.id}`)
+            ForEach(this.app.inbox, (item: InboxRow) => {
+              this.inboxCard(item)
+            }, (item: InboxRow) => item.id)
           }
           .width('100%')
           .padding({ left: 16, right: 16, bottom: 24 })
@@ -85,7 +93,7 @@ export struct ReminderPane {
         .layoutWeight(1)
       }
       .onRefreshing(() => {
-        controller.refreshReminders();
+        controller.refreshInbox();
       })
       .layoutWeight(1)
     }
@@ -94,37 +102,7 @@ export struct ReminderPane {
   }
 
   @Builder
-  filterChip(label: string, value: string) {
-    Text(label)
-      .fontSize(14)
-      .fontColor(this.app.reminderFilter === value ? $r('app.color.card') : $r('app.color.ink'))
-      .backgroundColor(this.app.reminderFilter === value ? $r('app.color.gold') : $r('app.color.card'))
-      .borderRadius(14)
-      .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-      .onClick(() => {
-        controller.setReminderFilter(value);
-      })
-  }
-
-  @Builder
-  countBox(label: string, value: string) {
-    Column({ space: 4 }) {
-      Text(value)
-        .fontSize(20)
-        .fontWeight(FontWeight.Medium)
-        .fontColor(label === '逾期' ? $r('app.color.negative') : $r('app.color.ink'))
-      Text(label)
-        .fontSize(12)
-        .fontColor($r('app.color.muted'))
-    }
-    .layoutWeight(1)
-    .padding(12)
-    .backgroundColor($r('app.color.card'))
-    .borderRadius(16)
-  }
-
-  @Builder
-  reminderCard(item: ReminderRow) {
+  inboxCard(item: InboxRow) {
     Column({ space: 6 }) {
       Row() {
         Text(item.title)
@@ -132,33 +110,54 @@ export struct ReminderPane {
           .fontWeight(FontWeight.Medium)
           .fontColor($r('app.color.ink'))
           .layoutWeight(1)
-        if (item.tone === 'overdue') {
-          Text('逾期')
+        if (item.localOnly) {
+          Text('本机')
             .fontSize(12)
-            .fontColor($r('app.color.negative'))
-        } else if (item.tone === 'today') {
-          Text('今天')
-            .fontSize(12)
-            .fontColor($r('app.color.warning'))
+            .fontColor($r('app.color.gold'))
         }
       }
       .width('100%')
-      if (item.description.length > 0) {
-        Text(item.description)
+      if (item.body.length > 0) {
+        Text(item.body)
           .fontSize(14)
           .fontColor($r('app.color.ink'))
       }
-      Text(item.dueText)
-        .fontSize(13)
-        .fontColor(item.tone === 'overdue' ? $r('app.color.negative') : $r('app.color.muted'))
-      Text(`${item.priority}优先级 · ${item.category} · ${item.source}`)
+      Text(this.metaLine(item))
         .fontSize(12)
         .fontColor($r('app.color.muted'))
+      if (item.localOnly) {
+        Text('这台手机收到了，服务器收件箱里还没有同一条。')
+          .fontSize(12)
+          .fontColor($r('app.color.muted'))
+      }
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(item.tone === 'overdue' ? '#F8E6E4' : item.tone === 'today' ? $r('app.color.gold_soft') : $r('app.color.card'))
+    .backgroundColor($r('app.color.card'))
     .borderRadius(18)
     .alignItems(HorizontalAlign.Start)
+  }
+
+  private metaLine(item: InboxRow): string {
+    const parts: string[] = [];
+    parts.push(inboxSourceLabel(item.source));
+    const when = clock(item.createdAt);
+    if (when.length > 0) {
+      parts.push(when);
+    }
+    if (item.group.length > 0) {
+      parts.push(item.group);
+    }
+    if (item.reminderId.length > 0) {
+      parts.push(`提醒 ${item.reminderId}`);
+    }
+    return parts.join(' · ');
+  }
+
+  private statusColor(): ResourceColor {
+    if (this.app.pushFailed) {
+      return $r('app.color.negative');
+    }
+    return $r('app.color.muted');
   }
 }

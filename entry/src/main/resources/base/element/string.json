@@ -2,11 +2,11 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "只读查看 life 上的黄金、股票和提醒"
+      "value": "用 life 应用令牌查看黄金、股票和推送提醒"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "持仓与消息"
+      "value": "黄金、股票和推送提醒"
     },
     {
       "name": "EntryAbility_label",

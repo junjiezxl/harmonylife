@@ -1,4 +1,11 @@
 export const DEFAULT_BASE_URL = 'https://life.36xt.com:88';
+export const LAN_BASE_URL = 'http://10.0.0.3:88';
+// Keep this action in sync with the skill in entry/src/main/module.json5.
+export const REMINDERS_ACTION = 'com.holdings.harmony.REMINDERS';
+export const CLIENT_ID_PLACEHOLDER = 'REPLACE_WITH_AGC_OAUTH_CLIENT_ID';
+export const TAB_GOLD = 0;
+export const TAB_STOCK = 1;
+export const TAB_INBOX = 2;
 
 @Observed
 export class QuoteRow {
@@ -41,32 +48,34 @@ export class PositionRow {
 }
 
 @Observed
-export class ReminderRow {
-  id: number = 0;
+export class InboxRow {
+  id: string = '';
   title: string = '';
-  description: string = '';
-  dueText: string = '';
-  tone: string = 'normal';
-  priority: string = '';
-  category: string = '';
+  body: string = '';
+  group: string = '';
+  createdAt: string = '';
   source: string = '';
+  reminderId: string = '';
+  localOnly: boolean = false;
 }
 
 @Observed
 export class AppModel {
   phase: string = 'boot';
   showSettings: boolean = false;
-  tab: number = 0;
+  tab: number = TAB_GOLD;
   baseUrl: string = DEFAULT_BASE_URL;
   baseUrlDraft: string = DEFAULT_BASE_URL;
-  usernameDraft: string = '';
-  passwordDraft: string = '';
-  rememberMe: boolean = true;
+  tokenDraft: string = '';
+  tokenHint: string = '';
   preview: boolean = false;
-  username: string = '';
-  loginError: string = '';
-  setupRequired: boolean = false;
+  pairError: string = '';
+  notice: string = '';
   busy: boolean = false;
+  pushStatus: string = '正在获取华为推送令牌…';
+  pushFailed: boolean = false;
+  notificationStatus: string = '';
+  deviceId: string = '';
   goldLoading: boolean = false;
   goldError: string = '';
   marketLabel: string = '';
@@ -87,14 +96,10 @@ export class AppModel {
   unrealizedText: string = '—';
   unrealizedKind: string = 'flat';
   positions: PositionRow[] = [];
-  reminderLoading: boolean = false;
-  reminderError: string = '';
-  reminderFilter: string = 'pending';
-  pendingCount: string = '—';
-  dueTodayCount: string = '—';
-  overdueCount: string = '—';
-  reminders: ReminderRow[] = [];
-  remindersEmpty: boolean = false;
+  inboxLoading: boolean = false;
+  inboxError: string = '';
+  inbox: InboxRow[] = [];
+  inboxEmpty: boolean = false;
 }
 
 let singleton: AppModel | null = null;

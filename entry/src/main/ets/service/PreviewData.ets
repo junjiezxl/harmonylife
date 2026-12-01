@@ -1,9 +1,8 @@
-import { getApp, PositionRow, QuoteRow, ReminderRow, TradeRow } from '../model/AppModel';
+import { getApp, InboxRow, PositionRow, QuoteRow, TradeRow } from '../model/AppModel';
 
 export function showPreview(): void {
   const app = getApp();
   app.preview = true;
-  app.username = '示例';
   app.goldError = '';
   app.goldEmpty = false;
   app.marketLabel = '示例行情';
@@ -53,19 +52,16 @@ export function showPreview(): void {
   position.pnlKind = 'up';
   position.currency = 'SAMPLE';
   app.positions = [position];
-  app.reminderError = '';
-  app.remindersEmpty = false;
-  app.pendingCount = '1';
-  app.dueTodayCount = '1';
-  app.overdueCount = '0';
-  const reminder = new ReminderRow();
-  reminder.id = 1;
-  reminder.title = '示例提醒';
-  reminder.description = '这是预览数据，不是 life 里的待办。';
-  reminder.dueText = '今天';
-  reminder.tone = 'today';
-  reminder.priority = '中';
-  reminder.category = '生活';
-  reminder.source = '手动';
-  app.reminders = [reminder];
+  app.inboxError = '';
+  app.inboxEmpty = false;
+  const item = new InboxRow();
+  item.id = 'sample-1';
+  item.title = '示例提醒';
+  item.body = '这是预览数据，不是 life 发来的推送。';
+  item.group = '示例';
+  item.createdAt = '2026-12-01T09:00:00';
+  item.source = 'sample';
+  item.reminderId = '';
+  item.localOnly = false;
+  app.inbox = [item];
 }

@@ -2,7 +2,7 @@
   "modelVersion": "5.0.0",
   "name": "holdings",
   "version": "1.0.0",
-  "description": "在鸿蒙手机上查看电脑里的黄金持仓和助手消息",
+  "description": "鸿蒙客户端：用 life 应用令牌查看黄金、股票和推送提醒",
   "dependencies": {},
   "devDependencies": {}
 }

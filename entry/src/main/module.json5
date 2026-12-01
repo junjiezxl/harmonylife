@@ -15,6 +15,13 @@
       {
         "name": "ohos.ability.network.security_config",
         "resource": "$profile:network_config"
+      },
+      {
+        // PLACEHOLDER only. Replace the value with the OAuth 2.0 Client ID
+        // from AppGallery Connect. Do not put a client secret, a push key,
+        // or the life app token in this file.
+        "name": "client_id",
+        "value": "REPLACE_WITH_AGC_OAUTH_CLIENT_ID"
       }
     ],
     "requestPermissions": [
@@ -32,6 +39,7 @@
         "startWindowIcon": "$media:start_icon",
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
+        "launchType": "singleton",
         "skills": [
           {
             "entities": [
@@ -39,6 +47,16 @@
             ],
             "actions": [
               "action.system.home"
+            ]
+          },
+          {
+            "actions": [
+              "action.ohos.push.listener"
+            ]
+          },
+          {
+            "actions": [
+              "com.holdings.harmony.REMINDERS"
             ]
           }
         ]

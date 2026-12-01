@@ -16,6 +16,9 @@ export struct GoldPane {
             }
             if (this.app.goldError.length > 0) {
               this.errorBanner(this.app.goldError)
+              Text(this.goldFailureLine())
+                .fontSize(13)
+                .fontColor($r('app.color.muted'))
             }
             this.quoteCard()
             this.tradeCard()
@@ -44,7 +47,7 @@ export struct GoldPane {
           .fontSize(28)
           .fontWeight(FontWeight.Bold)
           .fontColor($r('app.color.ink'))
-        Text('cTrader 报价和未平仓')
+        Text('life 上的报价和未平仓')
           .fontSize(13)
           .fontColor($r('app.color.muted'))
       }
@@ -132,13 +135,8 @@ export struct GoldPane {
       Text('浮动按可平仓报价相对开仓价计算，单位是价格。life 的成交接口没有返回账户货币浮动盈亏。')
         .fontSize(12)
         .fontColor($r('app.color.muted'))
-      if (this.app.goldEmpty) {
+      if (this.app.goldEmpty && this.app.goldError.length === 0) {
         Text('接口已返回，当前没有未平仓交易。')
-          .fontSize(14)
-          .fontColor($r('app.color.ink'))
-      }
-      if (!this.app.goldEmpty && this.app.trades.length === 0 && this.app.goldError.length > 0) {
-        Text('持仓没有刷新成功，上面的错误不是空仓。')
           .fontSize(14)
           .fontColor($r('app.color.ink'))
       }
@@ -205,6 +203,13 @@ export struct GoldPane {
       .padding(12)
       .backgroundColor('#F8E6E4')
       .borderRadius(12)
+  }
+
+  private goldFailureLine(): string {
+    if (this.app.trades.length > 0) {
+      return '上面的持仓来自上次成功的读取。这次失败没有被当成空仓。';
+    }
+    return '这次没有拿到持仓。上面的错误不是空仓。';
   }
 
   private kindColor(kind: string): ResourceColor {

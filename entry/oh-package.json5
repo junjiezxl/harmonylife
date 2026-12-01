@@ -1,7 +1,7 @@
 {
   "name": "entry",
   "version": "1.0.0",
-  "description": "持仓应用入口模块",
+  "description": "用 life 应用令牌查看黄金、股票和推送提醒",
   "main": "",
   "license": "Apache-2.0",
   "dependencies": {}

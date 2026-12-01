@@ -13,7 +13,7 @@ export struct StockPane {
             .fontSize(28)
             .fontWeight(FontWeight.Bold)
             .fontColor($r('app.color.ink'))
-          Text('IBKR 汇总和持仓')
+          Text('life 上的 IBKR 持仓')
             .fontSize(13)
             .fontColor($r('app.color.muted'))
         }
@@ -49,7 +49,7 @@ export struct StockPane {
                 .padding(12)
                 .backgroundColor('#F8E6E4')
                 .borderRadius(12)
-              Text('这次没有把失败显示成空仓。')
+              Text(this.stockFailureLine())
                 .fontSize(13)
                 .fontColor($r('app.color.muted'))
             }
@@ -147,6 +147,13 @@ export struct StockPane {
     .backgroundColor($r('app.color.card'))
     .borderRadius(18)
     .alignItems(HorizontalAlign.Start)
+  }
+
+  private stockFailureLine(): string {
+    if (this.app.positions.length > 0) {
+      return '上面的数字来自上次成功的读取。这次失败没有被当成空仓。';
+    }
+    return '这次没有拿到持仓。上面的错误不是空仓。';
   }
 
   private kindColor(kind: string): ResourceColor {

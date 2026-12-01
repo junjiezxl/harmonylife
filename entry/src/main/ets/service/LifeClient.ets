@@ -2,6 +2,10 @@ import { http } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { trimUrl } from '../common/Format';
 
+// Life app API. Authorization is "Bearer <app_api_token>" only.
+// The website password and lifehub_session cookie are not used.
+// TLS uses the system trust store. This client does not disable certificate checks.
+
 export class LifeError extends Error {
   statusCode: number;
   unauthorized: boolean;
@@ -16,12 +20,11 @@ export class LifeError extends Error {
 export class LifeResponse {
   statusCode: number = 0;
   text: string = '';
-  sessionToken: string = '';
 }
 
 export class LifeClient {
   baseUrl: string = '';
-  sessionToken: string = '';
+  apiToken: string = '';
 
   async get(path: string): Promise<string> {
     const response = await this.send('GET', path, '');
@@ -37,14 +40,13 @@ export class LifeClient {
     const url = `${trimUrl(this.baseUrl)}${path}`;
     const requestMethod = method === 'POST' ? http.RequestMethod.POST : http.RequestMethod.GET;
     try {
-      const response = this.sessionToken.length > 0
+      const response = this.apiToken.length > 0
         ? await client.request(url, {
           method: requestMethod,
           header: {
             'Accept': 'application/json',
             'Content-Type': 'application/json',
-            'Cookie': `lifehub_session=${this.sessionToken}`,
-            'Authorization': `Bearer ${this.sessionToken}`
+            'Authorization': `Bearer ${this.apiToken}`
           },
           extraData: body.length > 0 ? body : undefined,
           expectDataType: http.HttpDataType.STRING,
@@ -67,9 +69,8 @@ export class LifeClient {
       const raw = new LifeResponse();
       raw.statusCode = response.responseCode;
       raw.text = `${response.result ?? ''}`;
-      raw.sessionToken = readSessionToken(`${response.cookies ?? ''}`, response.header);
-      if (raw.statusCode === 401 && !path.startsWith('/api/auth/')) {
-        throw new LifeError(messageFromBody(raw.text, '登录已失效，请重新登录'), 401, true);
+      if (raw.statusCode === 401) {
+        throw new LifeError(messageFromBody(raw.text, '应用令牌无效，请重新配对'), 401, true);
       }
       if (raw.statusCode < 200 || raw.statusCode >= 300) {
         throw new LifeError(messageFromBody(raw.text, `请求失败 (${raw.statusCode})`), raw.statusCode, false);
@@ -115,38 +116,6 @@ function bodyString(value: ESObject): string {
     return value;
   }
   return '';
-}
-
-function readSessionToken(cookies: string, header: Object): string {
-  const fromCookie = cookieValue(cookies, 'lifehub_session');
-  if (fromCookie.length > 0) {
-    return fromCookie;
-  }
-  let headerText = '';
-  try {
-    headerText = JSON.stringify(header);
-  } catch (ignore) {
-    headerText = '';
-  }
-  return cookieValue(headerText, 'lifehub_session');
-}
-
-function cookieValue(text: string, name: string): string {
-  const needle = `${name}=`;
-  const start = text.indexOf(needle);
-  if (start < 0) {
-    return '';
-  }
-  let end = start + needle.length;
-  const valueStart = end;
-  while (end < text.length) {
-    const ch = text.charAt(end);
-    if (ch === ';' || ch === ',' || ch === '"' || ch === ' ' || ch === '}') {
-      break;
-    }
-    end++;
-  }
-  return text.substring(valueStart, end);
 }
 
 export const lifeClient = new LifeClient();

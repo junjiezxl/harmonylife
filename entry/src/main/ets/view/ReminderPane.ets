@@ -157,8 +157,18 @@ export struct ReminderPane {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(item.tone === 'overdue' ? '#F8E6E4' : item.tone === 'today' ? $r('app.color.gold_soft') : $r('app.color.card'))
+    .backgroundColor(this.reminderBackground(item.tone))
     .borderRadius(18)
     .alignItems(HorizontalAlign.Start)
+  }
+
+  private reminderBackground(tone: string): ResourceColor {
+    if (tone === 'overdue') {
+      return '#F8E6E4';
+    }
+    if (tone === 'today') {
+      return $r('app.color.gold_soft');
+    }
+    return $r('app.color.card');
   }
 }

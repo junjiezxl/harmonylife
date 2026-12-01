@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.idea/
+**/oh_modules/
+**/node_modules/
+**/.hvigor/
+**/build/
+local.properties
+.cxx/
+.DS_Store

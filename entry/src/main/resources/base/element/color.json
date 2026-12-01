@@ -1,0 +1,15 @@
+{
+  "color": [
+    { "name": "page_bg", "value": "#F3EEE4" },
+    { "name": "card", "value": "#FFFDF8" },
+    { "name": "ink", "value": "#1C1915" },
+    { "name": "muted", "value": "#6E675E" },
+    { "name": "line", "value": "#E6D9C6" },
+    { "name": "gold", "value": "#8C5E2A" },
+    { "name": "gold_soft", "value": "#F6E7D1" },
+    { "name": "positive", "value": "#1B7A4A" },
+    { "name": "negative", "value": "#A32020" },
+    { "name": "warning", "value": "#8A5A12" },
+    { "name": "start_window_background", "value": "#F3EEE4" }
+  ]
+}

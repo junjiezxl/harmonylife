@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "只读查看 life 上的黄金、股票和提醒"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "持仓与消息"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "持仓"
+    }
+  ]
+}

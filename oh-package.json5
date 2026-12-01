@@ -1,0 +1,8 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "holdings",
+  "version": "1.0.0",
+  "description": "在鸿蒙手机上查看电脑里的黄金持仓和助手消息",
+  "dependencies": {},
+  "devDependencies": {}
+}

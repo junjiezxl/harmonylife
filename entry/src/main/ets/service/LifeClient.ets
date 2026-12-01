@@ -96,18 +96,25 @@ function messageFromBody(text: string, fallback: string): string {
   }
   try {
     const body: ESObject = JSON.parse(text) as ESObject;
-    const detail = body['detail'];
-    if (typeof detail === 'string' && detail.length > 0) {
+    const detail = bodyString(body['detail']);
+    if (detail.length > 0) {
       return detail;
     }
-    const message = body['message'];
-    if (typeof message === 'string' && message.length > 0) {
+    const message = bodyString(body['message']);
+    if (message.length > 0) {
       return message;
     }
   } catch (ignore) {
     return fallback;
   }
   return fallback;
+}
+
+function bodyString(value: ESObject): string {
+  if (typeof value === 'string') {
+    return value;
+  }
+  return '';
 }
 
 function readSessionToken(cookies: string, header: Object): string {

@@ -113,10 +113,15 @@ export function parseMarket(raw: string): GoldViewData {
   data.marketDetail = parts.join(' · ');
   const quotesObj: ESObject = body['quotes'];
   if (quotesObj) {
-    const keys: string[] = Object.keys(quotesObj);
+    const quotesRecord: Record<string, ESObject> = quotesObj as Record<string, ESObject>;
+    const keys: string[] = Object.keys(quotesRecord);
     keys.sort();
     for (let index = 0; index < keys.length; index++) {
-      const item: ESObject = quotesObj[keys[index]];
+      const found: ESObject | undefined = quotesRecord[keys[index]];
+      if (found === undefined) {
+        continue;
+      }
+      const item: ESObject = found as ESObject;
       if (!item) {
         continue;
       }

@@ -472,11 +472,8 @@ export function inboxFromData(data: string): InboxRow | null {
   const row = new InboxRow();
   row.localOnly = true;
   row.source = 'local';
-  row.title = '推送';
   row.body = trimmed;
-  row.createdAt = new Date().toISOString();
-  row.id = `local:${row.createdAt}:${trimmed}`;
-  return row;
+  return finishLocalRow(row);
 }
 
 export function inboxFromWant(want: Want): InboxRow | null {
@@ -604,17 +601,21 @@ function rowFromObject(body: ESObject, index: number, trustLocalFlag: boolean): 
 }
 
 function finishLocalRow(row: InboxRow): InboxRow {
+  // A missing created_at is filled in for display only. The id uses the
+  // timestamp from the payload, or none, so a foreground delivery and the
+  // later tap stay one row.
+  const providedAt = row.createdAt;
   if (row.createdAt.length === 0) {
     row.createdAt = new Date().toISOString();
-  }
-  if (row.id.length === 0) {
-    row.id = `local:${row.createdAt}:${row.title}:${row.body}`;
   }
   if (row.source.length === 0) {
     row.source = row.localOnly ? 'local' : 'life';
   }
   if (row.title.length === 0) {
     row.title = '推送';
+  }
+  if (row.id.length === 0) {
+    row.id = `local:${providedAt}:${row.reminderId}:${row.group}:${row.title}:${row.body}`;
   }
   return row;
 }
